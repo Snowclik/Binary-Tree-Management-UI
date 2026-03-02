@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Árboles Binarios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-start: #0f172a;
+            --bg-end: #1e293b;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-strong: rgba(255, 255, 255, 0.14);
+            --border: rgba(255, 255, 255, 0.18);
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: radial-gradient(1200px circle at 10% 10%, #1f2937 0%, var(--bg-start) 40%),
+                        linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            min-height: 100vh;
+            padding: 24px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--glass);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text);
+            margin-bottom: 24px;
+            font-size: 2.1em;
+            letter-spacing: 0.5px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            width: 140px;
+            background: var(--glass);
+            color: var(--text);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background: var(--accent-2);
+            color: #0b1d12;
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: #2a0b0b;
+        }
+
+        .btn-traversal {
+            background: var(--accent);
+            color: #062b3d;
+        }
+
+        .btn-clear {
+            background: var(--warning);
+            color: #2c1a03;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .tree-container {
+            background: var(--glass-strong);
+            border-radius: 18px;
+            padding: 24px;
+            min-height: 520px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: auto;
+        }
+
+        .tree-svg {
+            width: 100%;
+            height: 520px;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 14px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .info-panel {
+            background: var(--glass-strong);
+            border-radius: 18px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .traversal-results {
+            margin-top: 20px;
+        }
+
+        .traversal-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .traversal-item h4 {
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .traversal-values {
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 18px;
+        }
+
+        .node {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .node:hover {
+            transform: scale(1.1);
+        }
+
+        .node circle {
+            transition: all 0.3s;
+        }
+
+        .node text {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .empty-tree {
+            text-align: center;
+            color: var(--muted);
+            font-size: 16px;
+            margin-top: 40px;
+        }
+
+        .tree-info {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .tree-info h3 {
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .tree-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .status {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .status.error {
+            color: #fecaca;
+        }
+
+        .status.success {
+            color: #bbf7d0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .input-group {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestión de Árboles Binarios</h1>
+        
+        <div class="controls">
+            <div class="input-group">
+                <label for="nodeValue">Valor:</label>
+                <input type="number" id="nodeValue" placeholder="Ingrese valor">
+                <button class="btn-add" onclick="addNode()">Agregar</button>
+                <button class="btn-delete" onclick="deleteNode()">Eliminar</button>
+            </div>
+            
+            <div class="input-group">
+                <button class="btn-traversal" onclick="showTraversal('preorder')">Preorden</button>
+                <button class="btn-traversal" onclick="showTraversal('inorder')">Inorden</button>
+                <button class="btn-traversal" onclick="showTraversal('postorder')">Postorden</button>
+                <button class="btn-clear" onclick="clearTree()">Limpiar</button>
+            </div>
+        </div>
+
+        <div id="statusMessage" class="status">Listo para operar.</div>
+
+        <div class="main-content">
+            <div class="tree-container">
+                <svg class="tree-svg" id="treeSvg"></svg>
+                <div id="emptyMessage" class="empty-tree">
+                    El árbol está vacío. Agregue algunos nodos para comenzar.
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="tree-info">
+                    <h3>Información del Árbol</h3>
+                    <div class="tree-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Total Nodos</div>
+                            <div class="stat-value" id="nodeCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Altura</div>
+                            <div class="stat-value" id="treeHeight">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="traversal-results" id="traversalResults">
+                    <h3>Recorridos del Árbol</h3>
+                    <p>Seleccione un tipo de recorrido para ver los resultados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Clase para representar un nodo del árbol
+        class TreeNode {
+            constructor(value) {
+                this.value = value;
+                this.left = null;
+                this.right = null;
+            }
+        }
+
+        // Clase para el árbol binario de búsqueda
+        class BinarySearchTree {
+            constructor() {
+                this.root = null;
+            }
+
+            // Insertar un nuevo nodo
+            insert(value) {
+                const newNode = new TreeNode(value);
+                
+                if (!this.root) {
+                    this.root = newNode;
+                    return;
+                }
+
+                this.insertNode(this.root, newNode);
+            }
+
+            insertNode(node, newNode) {
+                if (newNode.value < node.value) {
+                    if (!node.left) {
+                        node.left = newNode;
+                    } else {
+                        this.insertNode(node.left, newNode);
+                    }
+                } else {
+                    if (!node.right) {
+                        node.right = newNode;
+                    } else {
+                        this.insertNode(node.right, newNode);
+                    }
+                }
+            }
+
+            // Eliminar un nodo
+            delete(value) {
+                this.root = this.deleteNode(this.root, value);
+            }
+
+            deleteNode(root, value) {
+                if (!root) return null;
+
+                if (value < root.value) {
+                    root.left = this.deleteNode(root.left, value);
+                } else if (value > root.value) {
+                    root.right = this.deleteNode(root.right, value);
+                } else {
+                    // Nodo encontrado
+                    if (!root.left) return root.right;
+                    if (!root.right) return root.left;
+
+                    // Nodo con dos hijos
+                    let minNode = this.findMin(root.right);
+                    root.value = minNode.value;
+                    root.right = this.deleteNode(root.right, minNode.value);
+                }
+                return root;
+            }
+
+            findMin(node) {
+                while (node.left) {
+                    node = node.left;
+                }
+                return node;
+            }
+
+            // Recorrido preorden
+            preorder(node = this.root, result = []) {
+                if (node) {
+                    result.push(node.value);
+                    this.preorder(node.left, result);
+                    this.preorder(node.right, result);
+                }
+                return result;
+            }
+
+            // Recorrido inorden
+            inorder(node = this.root, result = []) {
+                if (node) {
+                    this.inorder(node.left, result);
+                    result.push(node.value);
+                    this.inorder(node.right, result);
+                }
+                return result;
+            }
+
+            // Recorrido postorden
+            postorder(node = this.root, result = []) {
+                if (node) {
+                    this.postorder(node.left, result);
+                    this.postorder(node.right, result);
+                    result.push(node.value);
+                }
+                return result;
+            }
+
+            // Obtener altura del árbol
+            getHeight(node = this.root) {
+                if (!node) return 0;
+                return 1 + Math.max(this.getHeight(node.left), this.getHeight(node.right));
+            }
+
+            // Contar nodos
+            countNodes(node = this.root) {
+                if (!node) return 0;
+                return 1 + this.countNodes(node.left) + this.countNodes(node.right);
+            }
+        }
+
+        // Instancia del árbol
+        const tree = new BinarySearchTree();
+
+        // Inicializar con valores de ejemplo
+        const initialValues = [50, 30, 80, 40, 20, 60];
+        initialValues.forEach(value => tree.insert(value));
+
+        function setStatus(message, type = 'info') {
+            const status = document.getElementById('statusMessage');
+            status.classList.remove('error', 'success');
+            if (type === 'error') status.classList.add('error');
+            if (type === 'success') status.classList.add('success');
+            status.textContent = message;
+        }
+
+        function getInputValue() {
+            const input = document.getElementById('nodeValue');
+            const value = parseInt(input.value, 10);
+            if (Number.isNaN(value)) {
+                setStatus('Ingrese un número válido.', 'error');
+                return null;
+            }
+            return value;
+        }
+
+        // Función para agregar un nodo
+        function addNode() {
+            const input = document.getElementById('nodeValue');
+            const value = getInputValue();
+            if (value === null) return;
+
+            const existing = tree.inorder();
+            if (existing.includes(value)) {
+                setStatus('El valor ya existe en el árbol.', 'error');
+                return;
+            }
+
+            tree.insert(value);
+            input.value = '';
+            updateDisplay();
+            setStatus('Nodo agregado correctamente.', 'success');
+        }
+
+        // Función para eliminar un nodo
+        function deleteNode() {
+            const input = document.getElementById('nodeValue');
+            const value = getInputValue();
+            if (value === null) return;
+
+            const existing = tree.inorder();
+            if (!existing.includes(value)) {
+                setStatus('El valor no existe en el árbol.', 'error');
+                return;
+            }
+
+            tree.delete(value);
+            input.value = '';
+            updateDisplay();
+            setStatus('Nodo eliminado correctamente.', 'success');
+        }
+
+        // Función para limpiar el árbol
+        function clearTree() {
+            tree.root = null;
+            updateDisplay();
+            setStatus('Árbol limpiado.', 'success');
+        }
+
+        // Función para mostrar recorridos
+        function showTraversal(type) {
+            let result = [];
+            let title = '';
+            let description = '';
+
+            switch(type) {
+                case 'preorder':
+                    result = tree.preorder();
+                    title = 'Recorrido Preorden';
+                    description = 'Raíz → Izquierda → Derecha';
+                    break;
+                case 'inorder':
+                    result = tree.inorder();
+                    title = 'Recorrido Inorden';
+                    description = 'Izquierda → Raíz → Derecha';
+                    break;
+                case 'postorder':
+                    result = tree.postorder();
+                    title = 'Recorrido Postorden';
+                    description = 'Izquierda → Derecha → Raíz';
+                    break;
+            }
+
+            const traversalDiv = document.getElementById('traversalResults');
+            traversalDiv.innerHTML = `
+                <h3>Recorridos del Árbol</h3>
+                <div class="traversal-item">
+                    <h4>${title}</h4>
+                    <p style="color: #94a3b8; margin-bottom: 8px;">${description}</p>
+                    <div class="traversal-values">[${result.join(', ')}]</div>
+                </div>
+            `;
+            setStatus('Recorrido generado.', 'success');
+        }
+
+        // Función para calcular posiciones de los nodos
+        function calculatePositions(node, x, y, level, positions, minX = 0) {
+            if (!node) return minX;
+
+            const leftMinX = calculatePositions(node.left, x, y + 80, level + 1, positions, minX);
+            
+            positions[node.value] = {
+                x: leftMinX,
+                y: y,
+                level: level
+            };
+
+            const rightMinX = calculatePositions(node.right, leftMinX + 80, y + 80, level + 1, positions, leftMinX + 80);
+            
+            return rightMinX;
+        }
+
+        // Función para dibujar el árbol
+        function drawTree() {
+            const svg = document.getElementById('treeSvg');
+            const emptyMessage = document.getElementById('emptyMessage');
+            
+            if (!tree.root) {
+                svg.innerHTML = '';
+                emptyMessage.style.display = 'block';
+                return;
+            }
+
+            emptyMessage.style.display = 'none';
+            
+            const positions = {};
+            calculatePositions(tree.root, 400, 60, 0, positions);
+
+            // Ajustar posiciones para centrar
+            const values = Object.values(positions);
+            const minX = Math.min(...values.map(p => p.x));
+            const maxX = Math.max(...values.map(p => p.x));
+            const offsetX = (800 - (maxX - minX)) / 2 - minX;
+
+            for (let pos of values) {
+                pos.x += offsetX;
+            }
+
+            let svgContent = '';
+
+            // Dibujar conexiones
+            function drawConnections(node) {
+                if (!node) return;
+
+                const nodePos = positions[node.value];
+
+                if (node.left) {
+                    const leftPos = positions[node.left.value];
+                    svgContent += `<line x1="${nodePos.x}" y1="${nodePos.y}" x2="${leftPos.x}" y2="${leftPos.y}" 
+                                   stroke="#94a3b8" stroke-width="2"/>`;
+                    drawConnections(node.left);
+                }
+
+                if (node.right) {
+                    const rightPos = positions[node.right.value];
+                    svgContent += `<line x1="${nodePos.x}" y1="${nodePos.y}" x2="${rightPos.x}" y2="${rightPos.y}" 
+                                   stroke="#94a3b8" stroke-width="2"/>`;
+                    drawConnections(node.right);
+                }
+            }
+
+            drawConnections(tree.root);
+
+            // Dibujar nodos
+            for (let [value, pos] of Object.entries(positions)) {
+                const colors = ['#38bdf8', '#22c55e', '#f59e0b', '#f97316', '#a3e635', '#60a5fa'];
+                const color = colors[pos.level % colors.length];
+                
+                svgContent += `
+                    <g class="node">
+                        <circle cx="${pos.x}" cy="${pos.y}" r="24" fill="${color}" 
+                                stroke="#0f172a" stroke-width="2"/>
+                        <text x="${pos.x}" y="${pos.y + 5}" text-anchor="middle" 
+                              fill="#0f172a" font-size="16">${value}</text>
+                    </g>
+                `;
+            }
+
+            svg.innerHTML = svgContent;
+        }
+
+        // Función para actualizar la información del árbol
+        function updateInfo() {
+            document.getElementById('nodeCount').textContent = tree.countNodes();
+            document.getElementById('treeHeight').textContent = tree.getHeight();
+        }
+
+        // Función principal para actualizar la visualización
+        function updateDisplay() {
+            try {
+                drawTree();
+                updateInfo();
+            } catch (error) {
+                setStatus('Ocurrió un error al actualizar la vista.', 'error');
+            }
+        }
+
+        // Inicializar la aplicación
+        updateDisplay();
+
+        // Permitir agregar nodos presionando Enter
+        document.getElementById('nodeValue').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addNode();
+            }
+        });
+    </script>
+</body>
+</html>
